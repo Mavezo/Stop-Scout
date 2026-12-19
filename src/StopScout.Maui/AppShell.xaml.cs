@@ -1,9 +1,12 @@
-﻿namespace StopScout.Maui;
+using StopScout.Maui.Views;
+
+namespace StopScout.Maui;
 
 public partial class AppShell : Shell
 {
-	public AppShell()
-	{
-		InitializeComponent();
-	}
+    public AppShell()
+    {
+        InitializeComponent();
+        Routing.RegisterRoute(AppRoutes.Departures, typeof(DeparturesPage));
+    }
 }

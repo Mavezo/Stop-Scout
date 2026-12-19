@@ -1,37 +1,45 @@
-using Microsoft.Extensions.DependencyInjection;
 using StopScout.Maui.ViewModels;
 
 namespace StopScout.Maui.Views;
 
 public partial class DeparturesPage : ContentPage
 {
-    public DeparturesPage()
+    private readonly DeparturesViewModel _viewModel;
+    private Window? _window;
+
+    public DeparturesPage(DeparturesViewModel viewModel)
     {
         InitializeComponent();
-    }
-
-    protected override void OnHandlerChanged()
-    {
-        base.OnHandlerChanged();
-        if (BindingContext is null && Handler?.MauiContext?.Services is { } services)
-        {
-            BindingContext = services.GetRequiredService<DeparturesViewModel>();
-        }
-
-        _ = LoadIfNeededAsync();
+        BindingContext = _viewModel = viewModel;
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await LoadIfNeededAsync();
+
+        // Sending the app to the background does not raise OnDisappearing.
+        // The page's own Window is still null here when the page is pushed.
+        _window = Shell.Current.Window;
+        _window.Stopped += OnWindowStopped;
+        _window.Resumed += OnWindowResumed;
+
+        await _viewModel.StartAsync();
     }
 
-    private async Task LoadIfNeededAsync()
+    protected override void OnDisappearing()
     {
-        if (BindingContext is DeparturesViewModel vm && vm.Departures.Count == 0 && !vm.HasError && !vm.IsLoading)
+        base.OnDisappearing();
+        _viewModel.Stop();
+
+        if (_window is not null)
         {
-            await vm.LoadCommand.ExecuteAsync(null);
+            _window.Stopped -= OnWindowStopped;
+            _window.Resumed -= OnWindowResumed;
+            _window = null;
         }
     }
+
+    private void OnWindowStopped(object? sender, EventArgs e) => _viewModel.Stop();
+
+    private async void OnWindowResumed(object? sender, EventArgs e) => await _viewModel.StartAsync();
 }

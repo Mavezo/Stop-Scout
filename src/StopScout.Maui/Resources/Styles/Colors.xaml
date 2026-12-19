@@ -1,33 +1,70 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <ResourceDictionary 
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
 
-    <Color x:Key="Primary">#0F5C4C</Color>
-    <Color x:Key="PrimaryDark">#4ADE80</Color>
-    <Color x:Key="PrimaryDarkText">#0B1F19</Color>
-    <Color x:Key="Secondary">#D7F3E8</Color>
-    <Color x:Key="SecondaryDarkText">#0F5C4C</Color>
-    <Color x:Key="Tertiary">#0B3D33</Color>
+    <!-- Brand: the Motława at dusk -->
+    <Color x:Key="Navy">#0B2545</Color>
+    <Color x:Key="Amber">#FFB627</Color>
+    <Color x:Key="Water">#0F1C3F</Color>
+    <Color x:Key="HeaderText">#FFFFFF</Color>
+    <Color x:Key="HeaderTextMuted">#B9C7DE</Color>
+    <Color x:Key="HeaderChip">#26436E</Color>
+    <LinearGradientBrush x:Key="DuskBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Offset="0" Color="#081A33" />
+        <GradientStop Offset="0.5" Color="#17386A" />
+        <GradientStop Offset="0.8" Color="#6D5A92" />
+        <GradientStop Offset="1" Color="#F2A46C" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="HeaderBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Offset="0" Color="#081A33" />
+        <GradientStop Offset="1" Color="#1B4079" />
+    </LinearGradientBrush>
 
-    <Color x:Key="CardBackground">#FFFFFF</Color>
-    <Color x:Key="CardBackgroundDark">#1C1C1F</Color>
-    <Color x:Key="CardStroke">#E4E4E7</Color>
-    <Color x:Key="CardStrokeDark">#3F3F46</Color>
-    <Color x:Key="LineBadge">#0F5C4C</Color>
-    <Color x:Key="LineBadgeDark">#14532D</Color>
-    <Color x:Key="LineBadgeText">#FFFFFF</Color>
-    <Color x:Key="LineBadgeTextDark">#ECFDF3</Color>
-    <Color x:Key="DelayOnTime">#15803D</Color>
-    <Color x:Key="DelayOnTimeDark">#4ADE80</Color>
-    <Color x:Key="DelayMinor">#B45309</Color>
-    <Color x:Key="DelayMinorDark">#FBBF24</Color>
-    <Color x:Key="DelayMajor">#B91C1C</Color>
-    <Color x:Key="DelayMajorDark">#F87171</Color>
-    <Color x:Key="ErrorBackground">#FEF2F2</Color>
-    <Color x:Key="ErrorBackgroundDark">#3F1D1D</Color>
+    <!-- Surfaces and text -->
+    <Color x:Key="Canvas">#F1F4F9</Color>
+    <Color x:Key="CanvasDark">#0A1220</Color>
+    <Color x:Key="Surface">#FFFFFF</Color>
+    <Color x:Key="SurfaceDark">#141F31</Color>
+    <Color x:Key="Outline">#E2E8F1</Color>
+    <Color x:Key="OutlineDark">#22314A</Color>
+    <Color x:Key="Ink">#0E1B2C</Color>
+    <Color x:Key="InkDark">#F1F5FA</Color>
+    <Color x:Key="InkMuted">#56657A</Color>
+    <Color x:Key="InkMutedDark">#9AA9BE</Color>
+
+    <!-- Lines, coloured by vehicle -->
+    <Color x:Key="LineTram">#D7263D</Color>
+    <Color x:Key="LineBus">#2563C9</Color>
+    <Color x:Key="LineNight">#3A2C6B</Color>
+
+    <!-- Delays: text on tint -->
+    <Color x:Key="DelayOnTime">#0B6E4F</Color>
+    <Color x:Key="DelayOnTimeDark">#5FD9AE</Color>
+    <Color x:Key="DelayOnTimeTint">#DDF5EB</Color>
+    <Color x:Key="DelayOnTimeTintDark">#12392F</Color>
+    <Color x:Key="DelayMinor">#8F4B00</Color>
+    <Color x:Key="DelayMinorDark">#FFC766</Color>
+    <Color x:Key="DelayMinorTint">#FFEFD2</Color>
+    <Color x:Key="DelayMinorTintDark">#3D2E12</Color>
+    <Color x:Key="DelayMajor">#B3182D</Color>
+    <Color x:Key="DelayMajorDark">#FF8C96</Color>
+    <Color x:Key="DelayMajorTint">#FFE1E4</Color>
+    <Color x:Key="DelayMajorTintDark">#451A22</Color>
+    <Color x:Key="DelayUnknown">#56657A</Color>
+    <Color x:Key="DelayUnknownDark">#9AA9BE</Color>
+    <Color x:Key="DelayUnknownTint">#E9EEF5</Color>
+    <Color x:Key="DelayUnknownTintDark">#1F2C42</Color>
+
+    <!-- Used by the stock control styles -->
+    <Color x:Key="Primary">#0B2545</Color>
+    <Color x:Key="PrimaryDark">#FFB627</Color>
+    <Color x:Key="PrimaryDarkText">#0E1B2C</Color>
+    <Color x:Key="Secondary">#DCE6F5</Color>
+    <Color x:Key="SecondaryDarkText">#0B2545</Color>
+    <Color x:Key="Tertiary">#17386A</Color>
 
     <Color x:Key="White">White</Color>
     <Color x:Key="Black">Black</Color>

@@ -5,17 +5,25 @@ namespace StopScout.Application.UseCases;
 
 public sealed class LoginUserUseCase
 {
-    public LoginUserUseCase(IUserStore users, IPasswordHasher passwordHasher)
+    private readonly IUserRepository _users;
+    private readonly IPasswordHasher _passwordHasher;
+
+    public LoginUserUseCase(IUserRepository users, IPasswordHasher passwordHasher)
     {
-        ArgumentNullException.ThrowIfNull(users);
-        ArgumentNullException.ThrowIfNull(passwordHasher);
+        _users = users;
+        _passwordHasher = passwordHasher;
     }
 
-    public Task<User> ExecuteAsync(string username, string password, CancellationToken cancellationToken = default)
+    /// <exception cref="AccountException">
+    /// The credentials are wrong. An unknown username is deliberately not told apart from a wrong password.
+    /// </exception>
+    /// <exception cref="StorageException">The database failed.</exception>
+    public async Task<User> ExecuteAsync(string username, string password)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(username);
-        ArgumentException.ThrowIfNullOrWhiteSpace(password);
-        cancellationToken.ThrowIfCancellationRequested();
-        throw new NotImplementedException();
+        var user = await _users.FindByUsernameAsync(username.Trim());
+
+        return user is not null && await Task.Run(() => _passwordHasher.Verify(password, user.PasswordHash))
+            ? user
+            : throw new AccountException(AccountError.WrongCredentials);
     }
 }

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="StopScout.Maui.Views.StopsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:StopScout.Maui.Views.Controls"
+    xmlns:models="clr-namespace:StopScout.Maui.Models"
+    xmlns:vm="clr-namespace:StopScout.Maui.ViewModels"
+    x:Name="Page"
+    x:DataType="vm:StopsViewModel"
+    Title="Przystanki">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" SafeAreaEdges="None">
+
+        <Grid x:Name="Hero" HeightRequest="288" Background="{StaticResource DuskBrush}" IsClippedToBounds="True" SafeAreaEdges="None">
+            <BoxView BackgroundColor="{StaticResource Water}" HeightRequest="26" VerticalOptions="End" />
+            <Image x:Name="Skyline" Source="skyline.png" Aspect="AspectFill" HeightRequest="150" Margin="0,0,0,20" VerticalOptions="End" />
+            <Image x:Name="Tram" Source="tram.png" HeightRequest="30" WidthRequest="132" Margin="28,0,0,35" HorizontalOptions="Start" VerticalOptions="End" />
+            <VerticalStackLayout Padding="20,10,20,0" SafeAreaEdges="Container,None,Container,None">
+                <controls:StatusBarSpacer />
+                <Label Text="Skąd jedziemy?" Style="{StaticResource PageTitle}" />
+                <Label Text="Odjazdy ZTM Gdańsk na żywo" Style="{StaticResource PageSubtitle}" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <Border
+            Grid.Row="1"
+            Style="{StaticResource Card}"
+            StrokeShape="RoundRectangle 26"
+            Margin="20,-26,20,0"
+            Padding="16,0,8,0"
+            HeightRequest="52"
+            ZIndex="1">
+            <Border.Shadow>
+                <Shadow Brush="Black" Opacity="0.16" Radius="14" Offset="0,5" />
+            </Border.Shadow>
+            <Grid ColumnDefinitions="22,*" ColumnSpacing="10">
+                <Image Source="ic_search.png" HeightRequest="22" WidthRequest="22" VerticalOptions="Center" />
+                <Entry
+                    x:Name="SearchEntry"
+                    Grid.Column="1"
+                    AutomationId="StopSearch"
+                    Text="{Binding Query}"
+                    Placeholder="Szukaj przystanku"
+                    PlaceholderColor="{AppThemeBinding Light={StaticResource InkMuted}, Dark={StaticResource InkMutedDark}}"
+                    FontSize="16"
+                    ClearButtonVisibility="WhileEditing"
+                    IsSpellCheckEnabled="False"
+                    IsTextPredictionEnabled="False"
+                    ReturnType="Search"
+                    VerticalOptions="Center"
+                    Focused="OnSearchFocusChanged"
+                    Unfocused="OnSearchFocusChanged" />
+            </Grid>
+        </Border>
+
+        <HorizontalStackLayout Grid.Row="2" Margin="20,14,20,0" Spacing="8" BindableLayout.ItemsSource="{Binding Filters}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="models:ChipItem">
+                    <Button
+                        Text="{Binding Text}"
+                        Command="{Binding BindingContext.SelectFilterCommand, Source={x:Reference Page}, x:DataType={x:Null}}"
+                        CommandParameter="{Binding .}"
+                        Style="{StaticResource Chip}" />
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </HorizontalStackLayout>
+
+        <Border Grid.Row="3" Style="{StaticResource Notice}" IsVisible="{Binding HasNotice}">
+            <Label Text="{Binding Notice}" Style="{StaticResource NoticeText}" />
+        </Border>
+
+        <Grid Grid.Row="4" Margin="0,12,0,0" SafeAreaEdges="SoftInput">
+            <RefreshView
+                IsRefreshing="{Binding IsRefreshing}"
+                Command="{Binding RefreshCommand}"
+                RefreshColor="{StaticResource LineTram}"
+                IsVisible="{Binding HasContent}">
+                <CollectionView
+                    x:Name="StopList"
+                    ItemsSource="{Binding Stops}"
+                    ItemSizingStrategy="MeasureFirstItem"
+                    SelectionMode="Single"
+                    SelectionChanged="OnStopSelected">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:StopListItem">
+                            <Grid Padding="20,0,20,10" BackgroundColor="Transparent">
+                                <Border Style="{StaticResource Card}" Padding="14,12">
+                                    <Grid ColumnDefinitions="Auto,*,Auto,20" ColumnSpacing="14">
+                                        <HorizontalStackLayout Spacing="-12">
+                                            <Border IsVisible="{Binding HasTram}" BackgroundColor="{StaticResource LineTram}" Style="{StaticResource ModeBadge}">
+                                                <Image Source="ic_tram.png" WidthRequest="26" HeightRequest="26" HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Border>
+                                            <Border IsVisible="{Binding HasBus}" BackgroundColor="{StaticResource LineBus}" Style="{StaticResource ModeBadge}">
+                                                <Image Source="ic_bus.png" WidthRequest="26" HeightRequest="26" HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Border>
+                                        </HorizontalStackLayout>
+                                        <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                            <Label Text="{Binding Name}" Style="{StaticResource ItemTitle}" />
+                                            <Label Text="{Binding Details}" Style="{StaticResource ItemDetail}" />
+                                        </VerticalStackLayout>
+                                        <Image Grid.Column="2" Source="ic_star.png" IsVisible="{Binding IsFavorite}" WidthRequest="22" HeightRequest="22" VerticalOptions="Center" SemanticProperties.Description="Ulubiony" />
+                                        <Image Grid.Column="3" Source="ic_chevron.png" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.EmptyView>
+                        <controls:MessageView
+                            Illustration="state_empty.png"
+                            Title="Nie ma takiego przystanku"
+                            Text="Sprawdź pisownię albo zmień filtr." />
+                    </CollectionView.EmptyView>
+                </CollectionView>
+            </RefreshView>
+
+            <controls:SkeletonList Margin="20,0" IsVisible="{Binding IsLoading}" />
+
+            <controls:MessageView
+                IsVisible="{Binding HasError}"
+                Illustration="state_offline.png"
+                Title="{Binding ErrorTitle}"
+                Text="{Binding ErrorAdvice}"
+                ActionText="Spróbuj ponownie"
+                Action="{Binding LoadCommand}" />
+        </Grid>
+    </Grid>
+</ContentPage>

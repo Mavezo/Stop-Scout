@@ -3,23 +3,27 @@ using StopScout.Domain.ValueObjects;
 namespace StopScout.Maui.Views.Controls;
 
 /// <summary>
-/// Coloured delay label with a looping opacity pulse for major delays.
+/// Coloured delay pill with a looping opacity pulse for major delays.
+/// Without a <see cref="Status"/> the departure is not tracked and the pill says it follows the timetable.
 /// </summary>
 public partial class DelayHighlightView : ContentView
 {
+    private const string TimetableText = "Rozkład";
+
     public static readonly BindableProperty StatusProperty = BindableProperty.Create(
         nameof(Status),
         typeof(DelayStatus),
         typeof(DelayHighlightView),
-        propertyChanged: OnStatusChanged);
+        propertyChanged: (bindable, _, _) => ((DelayHighlightView)bindable).ApplyStatus());
 
-    private CancellationTokenSource? _pulseCts;
+    private CancellationTokenSource? _pulse;
 
     public DelayHighlightView()
     {
         InitializeComponent();
-        Loaded += OnLoaded;
-        Unloaded += OnUnloaded;
+        ApplyStatus();
+        Loaded += (_, _) => ApplyStatus();
+        Unloaded += (_, _) => StopPulse();
     }
 
     public DelayStatus? Status
@@ -28,96 +32,39 @@ public partial class DelayHighlightView : ContentView
         set => SetValue(StatusProperty, value);
     }
 
-    private static void OnStatusChanged(BindableObject bindable, object oldValue, object newValue)
-    {
-        ((DelayHighlightView)bindable).ApplyStatus();
-    }
-
-    private void OnLoaded(object? sender, EventArgs e) => ApplyStatus();
-
-    private void OnUnloaded(object? sender, EventArgs e) => StopPulse();
-
     private void ApplyStatus()
     {
-        var status = Status;
-        if (status is null)
+        var colorKey = Status?.Category switch
         {
-            DelayLabel.Text = string.Empty;
-            DelayLabel.FontAttributes = FontAttributes.None;
-            StopPulse();
-            return;
-        }
-
-        DelayLabel.Text = status.DisplayText;
-        DelayLabel.FontAttributes = status.Category == DelayCategory.Major
-            ? FontAttributes.Bold
-            : FontAttributes.None;
-        DelayLabel.TextColor = status.Category switch
-        {
-            DelayCategory.OnTime => GetThemeColor("DelayOnTime", "DelayOnTimeDark"),
-            DelayCategory.Minor => GetThemeColor("DelayMinor", "DelayMinorDark"),
-            DelayCategory.Major => GetThemeColor("DelayMajor", "DelayMajorDark"),
-            _ => DelayLabel.TextColor
+            DelayCategory.OnTime => "DelayOnTime",
+            DelayCategory.Minor => "DelayMinor",
+            DelayCategory.Major => "DelayMajor",
+            _ => "DelayUnknown"
         };
 
-        if (status.ShouldAnimate)
-        {
-            StartPulse();
-        }
-        else
-        {
-            StopPulse();
-        }
-    }
+        DelayLabel.Text = Status?.DisplayText ?? TimetableText;
+        DelayLabel.SetAppThemeColor(Label.TextColorProperty, Resource(colorKey), Resource(colorKey + "Dark"));
+        Pill.SetAppThemeColor(BackgroundColorProperty, Resource(colorKey + "Tint"), Resource(colorKey + "TintDark"));
 
-    private static Color GetThemeColor(string lightKey, string darkKey)
-    {
-        var key = Microsoft.Maui.Controls.Application.Current?.RequestedTheme == AppTheme.Dark ? darkKey : lightKey;
-        if (Microsoft.Maui.Controls.Application.Current?.Resources.TryGetValue(key, out var value) == true && value is Color color)
-        {
-            return color;
-        }
-
-        return Colors.Gray;
-    }
-
-    private void StartPulse()
-    {
         StopPulse();
-        DelayLabel.Opacity = 1.0;
-        _pulseCts = new CancellationTokenSource();
-        _ = StartPulsingAsync(_pulseCts.Token);
-    }
-
-    private async Task StartPulsingAsync(CancellationToken token)
-    {
-        try
+        if (IsLoaded && Status is { ShouldAnimate: true })
         {
-            while (!token.IsCancellationRequested)
-            {
-                await DelayLabel.FadeToAsync(0.2, 700, Easing.SinInOut);
-                token.ThrowIfCancellationRequested();
-                await DelayLabel.FadeToAsync(1.0, 700, Easing.SinInOut);
-            }
-        }
-        catch (TaskCanceledException)
-        {
-        }
-        finally
-        {
-            if (!token.IsCancellationRequested)
-            {
-                DelayLabel.Opacity = 1.0;
-            }
+            _pulse = new CancellationTokenSource();
+            _ = DelayLabel.PulseAsync(lowest: 0.2, _pulse.Token);
         }
     }
 
     private void StopPulse()
     {
-        _pulseCts?.Cancel();
-        _pulseCts?.Dispose();
-        _pulseCts = null;
+        _pulse?.Cancel();
+        _pulse?.Dispose();
+        _pulse = null;
         DelayLabel.CancelAnimations();
-        DelayLabel.Opacity = 1.0;
+        DelayLabel.Opacity = 1;
     }
+
+    private static Color Resource(string key) =>
+        Microsoft.Maui.Controls.Application.Current!.Resources.TryGetValue(key, out var color)
+            ? (Color)color
+            : throw new KeyNotFoundException(key);
 }

@@ -12,6 +12,8 @@ public sealed class Departure
 
     public required string Line { get; init; }
 
+    public LineKind LineKind { get; init; }
+
     public required string Headsign { get; init; }
 
     public DateTimeOffset? TheoreticalTime { get; init; }
@@ -25,4 +27,7 @@ public sealed class Departure
     public string? VehicleCode { get; init; }
 
     public required DelayStatus Delay { get; init; }
+
+    /// <summary>False when the vehicle is not tracked yet and the time comes from the timetable.</summary>
+    public bool IsRealtime { get; init; }
 }

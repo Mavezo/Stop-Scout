@@ -4,7 +4,7 @@ public sealed class User
 {
     public string Id { get; init; } = Guid.NewGuid().ToString();
 
-    public string Username { get; init; } = string.Empty;
+    public required string Username { get; init; }
 
-    public string PasswordHash { get; init; } = string.Empty;
+    public required string PasswordHash { get; init; }
 }

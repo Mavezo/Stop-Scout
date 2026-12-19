@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="StopScout.Maui.Views.AccountPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:StopScout.Maui.Views.Controls"
+    xmlns:models="clr-namespace:StopScout.Maui.Models"
+    xmlns:vm="clr-namespace:StopScout.Maui.ViewModels"
+    x:Name="Page"
+    x:DataType="vm:AccountViewModel"
+    Title="Konto">
+
+    <Grid RowDefinitions="Auto,*" SafeAreaEdges="None">
+
+        <Grid Background="{StaticResource HeaderBrush}" SafeAreaEdges="None">
+            <VerticalStackLayout Padding="20,10,20,18" SafeAreaEdges="Container,None,Container,None">
+                <controls:StatusBarSpacer />
+                <Label Text="Konto" Style="{StaticResource PageTitle}" IsVisible="{Binding IsSignedOut}" />
+                <Label Text="Zapisuj przystanki, z których jeździsz" Style="{StaticResource PageSubtitle}" IsVisible="{Binding IsSignedOut}" />
+
+                <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="14" IsVisible="{Binding IsSignedIn}">
+                    <Border BackgroundColor="{StaticResource Amber}" StrokeThickness="0" StrokeShape="RoundRectangle 28" WidthRequest="56" HeightRequest="56">
+                        <Label Text="{Binding Initial}" FontFamily="OpenSansSemibold" FontSize="24" TextColor="{StaticResource Ink}" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Label Grid.Column="1" AutomationId="SignedInAs" Text="{Binding SignedInAs}" Style="{StaticResource PageTitle}" FontSize="22" LineBreakMode="TailTruncation" VerticalOptions="Center" />
+                    <Button
+                        Grid.Column="2"
+                        Text="Wyloguj"
+                        Command="{Binding SignOutCommand}"
+                        BackgroundColor="{StaticResource HeaderChip}"
+                        TextColor="{StaticResource HeaderText}"
+                        FontFamily="OpenSansSemibold"
+                        CornerRadius="22"
+                        Padding="16,0"
+                        HeightRequest="44"
+                        VerticalOptions="Center" />
+                </Grid>
+            </VerticalStackLayout>
+        </Grid>
+
+        <ScrollView Grid.Row="1" IsVisible="{Binding IsSignedOut}" SafeAreaEdges="SoftInput">
+            <VerticalStackLayout Padding="20" Spacing="12">
+                <Image Source="state_account.png" HeightRequest="112" Margin="0,4,0,8" />
+
+                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" BindableLayout.ItemsSource="{Binding Modes}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:ChipItem">
+                            <Button
+                                Text="{Binding Text}"
+                                Command="{Binding BindingContext.SelectModeCommand, Source={x:Reference Page}, x:DataType={x:Null}}"
+                                CommandParameter="{Binding .}"
+                                Style="{StaticResource Chip}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+
+                <Border Style="{StaticResource Field}">
+                    <Entry AutomationId="Username" Text="{Binding Username}" Placeholder="Nazwa użytkownika" Style="{StaticResource FieldEntry}" ReturnType="Next" />
+                </Border>
+                <Border Style="{StaticResource Field}">
+                    <Entry AutomationId="Password" Text="{Binding Password}" Placeholder="Hasło" IsPassword="True" Style="{StaticResource FieldEntry}" />
+                </Border>
+                <Border Style="{StaticResource Field}" IsVisible="{Binding IsRegistering}">
+                    <Entry AutomationId="RepeatedPassword" Text="{Binding RepeatedPassword}" Placeholder="Powtórz hasło" IsPassword="True" Style="{StaticResource FieldEntry}" />
+                </Border>
+
+                <Label
+                    AutomationId="FormError"
+                    Text="{Binding FormError}"
+                    IsVisible="{Binding HasFormError}"
+                    FontSize="14"
+                    TextColor="{AppThemeBinding Light={StaticResource DelayMajor}, Dark={StaticResource DelayMajorDark}}" />
+
+                <Grid HeightRequest="52" Margin="0,4,0,0">
+                    <Button
+                        AutomationId="Submit"
+                        Text="{Binding SubmitText}"
+                        Command="{Binding SubmitCommand}"
+                        FontFamily="OpenSansSemibold"
+                        FontSize="16"
+                        CornerRadius="26" />
+                    <ActivityIndicator
+                        IsRunning="{Binding IsSubmitting}"
+                        IsVisible="{Binding IsSubmitting}"
+                        InputTransparent="True"
+                        HorizontalOptions="End"
+                        VerticalOptions="Center"
+                        WidthRequest="24"
+                        HeightRequest="24"
+                        Margin="0,0,18,0" />
+                </Grid>
+
+                <Label Text="Konto istnieje tylko w tym telefonie." Style="{StaticResource ItemDetail}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <CollectionView Grid.Row="1" IsVisible="{Binding IsSignedIn}" ItemsSource="{Binding FavoriteStops}" SelectionMode="None">
+            <CollectionView.Header>
+                <Label Text="Ulubione przystanki" Style="{StaticResource ItemTitle}" FontSize="18" Margin="20,18,20,12" />
+            </CollectionView.Header>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:FavoriteListItem">
+                    <Grid Padding="20,0,20,10">
+                        <Border Style="{StaticResource Card}" Padding="16,8,6,8">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding BindingContext.OpenFavoriteCommand, Source={x:Reference Page}, x:DataType={x:Null}}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*,48" ColumnSpacing="8">
+                                <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                                    <Label Text="{Binding Name}" Style="{StaticResource ItemTitle}" />
+                                    <Label Text="{Binding Details}" Style="{StaticResource ItemDetail}" />
+                                </VerticalStackLayout>
+                                <ImageButton
+                                    Grid.Column="1"
+                                    Source="ic_star.png"
+                                    Command="{Binding BindingContext.RemoveFavoriteCommand, Source={x:Reference Page}, x:DataType={x:Null}}"
+                                    CommandParameter="{Binding .}"
+                                    BackgroundColor="Transparent"
+                                    Padding="11"
+                                    WidthRequest="48"
+                                    HeightRequest="48"
+                                    AutomationId="RemoveFavorite"
+                                    SemanticProperties.Description="Usuń z ulubionych" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <controls:MessageView
+                    Illustration="state_empty.png"
+                    Title="Nie masz jeszcze ulubionych"
+                    Text="Otwórz przystanek i dotknij gwiazdki, aby mieć go pod ręką." />
+            </CollectionView.EmptyView>
+        </CollectionView>
+    </Grid>
+</ContentPage>

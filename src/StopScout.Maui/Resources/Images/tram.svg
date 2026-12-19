@@ -1,0 +1,26 @@
+<svg width="150" height="34" viewBox="0 0 150 34" xmlns="http://www.w3.org/2000/svg">
+  <path d="M44 8 L52 1 L60 8" fill="none" stroke="#C9D2EA" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M46 1 L58 1" fill="none" stroke="#C9D2EA" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M10 8 L73 8 L73 29 L3 29 Q3 13 10 8 Z" fill="#D7263D"/>
+  <path d="M77 8 L140 8 Q147 13 147 29 L77 29 Z" fill="#D7263D"/>
+  <rect x="73" y="9.5" width="4" height="18" fill="#4A1522"/>
+  <path d="M4 23 L73 23 L73 26 L3.2 26 Z" fill="#FFF3DC"/>
+  <path d="M77 23 L146.4 23 L146.8 26 L77 26 Z" fill="#FFF3DC"/>
+  <path d="M11 11.5 L18 11.5 L18 20 L5.8 20 Q7.4 14.4 11 11.5 Z" fill="#16224A"/>
+  <path d="M139 11.5 L132 11.5 L132 20 L144.2 20 Q142.6 14.4 139 11.5 Z" fill="#16224A"/>
+  <rect x="21" y="11.5" width="10.5" height="8.5" rx="1.2" fill="#FFDF9E"/>
+  <rect x="34" y="11.5" width="10.5" height="8.5" rx="1.2" fill="#FFDF9E"/>
+  <rect x="59" y="11.5" width="10.5" height="8.5" rx="1.2" fill="#FFDF9E"/>
+  <rect x="81" y="11.5" width="10.5" height="8.5" rx="1.2" fill="#FFDF9E"/>
+  <rect x="106" y="11.5" width="10.5" height="8.5" rx="1.2" fill="#FFDF9E"/>
+  <rect x="119" y="11.5" width="10.5" height="8.5" rx="1.2" fill="#FFDF9E"/>
+  <rect x="47" y="11" width="9.5" height="17.4" rx="1.2" fill="#F6C76B"/>
+  <path d="M51.75 11.4 L51.75 28" fill="none" stroke="#8E1A2B" stroke-width="1" stroke-linecap="round"/>
+  <rect x="94" y="11" width="9.5" height="17.4" rx="1.2" fill="#F6C76B"/>
+  <path d="M98.75 11.4 L98.75 28" fill="none" stroke="#8E1A2B" stroke-width="1" stroke-linecap="round"/>
+  <circle cx="144" cy="24.4" r="1.5" fill="#FFF3C4"/>
+  <circle cx="18" cy="30.5" r="3" fill="#1A1C38"/><circle cx="18" cy="30.5" r="1.1" fill="#8D96BF"/>
+  <circle cx="30" cy="30.5" r="3" fill="#1A1C38"/><circle cx="30" cy="30.5" r="1.1" fill="#8D96BF"/>
+  <circle cx="118" cy="30.5" r="3" fill="#1A1C38"/><circle cx="118" cy="30.5" r="1.1" fill="#8D96BF"/>
+  <circle cx="130" cy="30.5" r="3" fill="#1A1C38"/><circle cx="130" cy="30.5" r="1.1" fill="#8D96BF"/>
+</svg>

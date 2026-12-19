@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="StopScout.Maui.Views.Controls.MessageView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:StopScout.Maui.Views.Controls"
+    x:Name="Root">
+    <VerticalStackLayout
+        x:DataType="controls:MessageView"
+        BindingContext="{x:Reference Root}"
+        Padding="32,24"
+        Spacing="8"
+        VerticalOptions="Center">
+        <Image Source="{Binding Illustration}" HeightRequest="132" Margin="0,0,0,12" />
+        <Label Text="{Binding Title}" Style="{StaticResource ItemTitle}" FontSize="19" LineBreakMode="WordWrap" HorizontalTextAlignment="Center" />
+        <Label Text="{Binding Text}" Style="{StaticResource ItemDetail}" FontSize="14" LineBreakMode="WordWrap" HorizontalTextAlignment="Center" />
+        <Button
+            x:Name="ActionButton"
+            Margin="0,16,0,0"
+            Padding="28,12"
+            CornerRadius="24"
+            HorizontalOptions="Center"
+            FontFamily="OpenSansSemibold"
+            IsVisible="False"
+            Text="{Binding ActionText}"
+            Command="{Binding Action}" />
+    </VerticalStackLayout>
+</ContentView>

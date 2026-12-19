@@ -8,14 +8,14 @@
     FlyoutBehavior="Disabled">
 
     <TabBar>
-        <Tab Title="Odjazdy">
-            <ShellContent ContentTemplate="{DataTemplate views:DeparturesPage}" Route="departures" />
+        <Tab Title="Przystanki" Icon="tab_stops.png">
+            <ShellContent ContentTemplate="{DataTemplate views:StopsPage}" Route="stops" />
         </Tab>
-        <Tab Title="Mapa">
+        <Tab Title="Mapa" Icon="tab_map.png">
             <ShellContent ContentTemplate="{DataTemplate views:MapPlaceholderPage}" Route="map" />
         </Tab>
-        <Tab Title="Konto">
-            <ShellContent ContentTemplate="{DataTemplate views:AccountPlaceholderPage}" Route="account" />
+        <Tab Title="Konto" Icon="tab_account.png">
+            <ShellContent ContentTemplate="{DataTemplate views:AccountPage}" Route="account" />
         </Tab>
     </TabBar>
 </Shell>

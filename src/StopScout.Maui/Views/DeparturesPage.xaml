@@ -6,104 +6,136 @@
     xmlns:controls="clr-namespace:StopScout.Maui.Views.Controls"
     xmlns:models="clr-namespace:StopScout.Maui.Models"
     xmlns:vm="clr-namespace:StopScout.Maui.ViewModels"
+    x:Name="Page"
     x:DataType="vm:DeparturesViewModel"
     Title="Odjazdy"
-    Padding="16,12">
+    Shell.TabBarIsVisible="False">
 
-    <Grid RowDefinitions="Auto,*,Auto">
-        <VerticalStackLayout Spacing="2">
-            <Label
-                Text="{Binding StopName}"
-                FontFamily="OpenSansSemibold"
-                FontSize="22"
-                TextColor="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource White}}" />
-            <Label
-                FontSize="14"
-                TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}">
-                <Label.FormattedText>
-                    <FormattedString>
-                        <Span Text="Przystanek " />
-                        <Span Text="{Binding StopId}" />
-                        <Span Text="  ·  " />
-                        <Span Text="{Binding StopPole}" />
-                    </FormattedString>
-                </Label.FormattedText>
-            </Label>
-            <Label
-                Text="{Binding LastUpdatedText}"
-                FontSize="12"
-                TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
-        </VerticalStackLayout>
+    <Grid RowDefinitions="Auto,Auto,*" SafeAreaEdges="None">
 
-        <Grid Grid.Row="1" Margin="0,12,0,12">
+        <Grid Background="{StaticResource HeaderBrush}" SafeAreaEdges="None">
+            <VerticalStackLayout Padding="0,4,0,16" SafeAreaEdges="Container,None,Container,None">
+                <controls:StatusBarSpacer />
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" Padding="8,0,8,0">
+                    <ImageButton
+                        Source="ic_back.png"
+                        Command="{Binding GoBackCommand}"
+                        BackgroundColor="Transparent"
+                        Padding="12"
+                        WidthRequest="48"
+                        HeightRequest="48"
+                        AutomationId="Back"
+                        SemanticProperties.Description="Wróć" />
+                    <Border
+                        Grid.Column="2"
+                        IsVisible="{Binding HasContent}"
+                        BackgroundColor="{StaticResource HeaderChip}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 14"
+                        Padding="10,5"
+                        VerticalOptions="Center">
+                        <HorizontalStackLayout Spacing="7">
+                            <Ellipse WidthRequest="8" HeightRequest="8" VerticalOptions="Center">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{StaticResource DelayOnTimeDark}" />
+                                        <Style.Triggers>
+                                            <DataTrigger TargetType="Ellipse" Binding="{Binding HasNotice}" Value="True">
+                                                <Setter Property="Fill" Value="{StaticResource Amber}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <Label
+                                AutomationId="UpdatedAt"
+                                Text="{Binding UpdatedText}"
+                                FontFamily="OpenSansSemibold"
+                                FontSize="13"
+                                TextColor="{StaticResource HeaderText}" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <ImageButton
+                        Grid.Column="3"
+                        Command="{Binding ToggleFavoriteCommand}"
+                        BackgroundColor="Transparent"
+                        Padding="11"
+                        WidthRequest="48"
+                        HeightRequest="48"
+                        AutomationId="ToggleFavorite">
+                        <ImageButton.Style>
+                            <Style TargetType="ImageButton">
+                                <Setter Property="Source" Value="ic_star_outline.png" />
+                                <Setter Property="SemanticProperties.Description" Value="Dodaj do ulubionych" />
+                                <Style.Triggers>
+                                    <DataTrigger TargetType="ImageButton" Binding="{Binding IsFavorite}" Value="True">
+                                        <Setter Property="Source" Value="ic_star.png" />
+                                        <Setter Property="SemanticProperties.Description" Value="Usuń z ulubionych" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ImageButton.Style>
+                    </ImageButton>
+                </Grid>
+
+                <Label Text="{Binding StopName}" Style="{StaticResource PageTitle}" Margin="20,2,20,0" LineBreakMode="TailTruncation" />
+                <Label Text="{Binding StopDetails}" Style="{StaticResource PageSubtitle}" Margin="20,0" />
+
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" IsVisible="{Binding HasManyPoles}" Margin="0,14,0,0">
+                    <HorizontalStackLayout Padding="20,0" Spacing="8" BindableLayout.ItemsSource="{Binding Poles}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:ChipItem">
+                                <Button
+                                    Text="{Binding Text}"
+                                    Command="{Binding BindingContext.SelectPoleCommand, Source={x:Reference Page}, x:DataType={x:Null}}"
+                                    CommandParameter="{Binding .}"
+                                    Style="{StaticResource HeaderChipButton}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                </ScrollView>
+            </VerticalStackLayout>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource Notice}" IsVisible="{Binding HasNotice}">
+            <Label Text="{Binding Notice}" Style="{StaticResource NoticeText}" />
+        </Border>
+
+        <Grid Grid.Row="2">
             <RefreshView
                 IsRefreshing="{Binding IsRefreshing}"
                 Command="{Binding RefreshCommand}"
-                IsVisible="{Binding ShowList}">
-                <CollectionView
-                    ItemsSource="{Binding Departures}"
-                    SelectionMode="None">
+                RefreshColor="{StaticResource LineTram}"
+                IsVisible="{Binding HasContent}">
+                <CollectionView ItemsSource="{Binding Departures}" SelectionMode="None">
+                    <CollectionView.Header>
+                        <ContentView HeightRequest="16" />
+                    </CollectionView.Header>
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="models:DepartureListItem">
-                            <Grid>
-                                <controls:DepartureCard Item="{Binding .}" />
+                            <Grid Padding="20,0" SemanticProperties.Description="{Binding Description}">
+                                <controls:DepartureCard />
                             </Grid>
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
                     <CollectionView.EmptyView>
-                        <Label
-                            Margin="0,32"
-                            HorizontalTextAlignment="Center"
-                            Text="Brak odjazdów w najbliższym czasie"
-                            TextColor="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray300}}" />
+                        <controls:MessageView
+                            Illustration="state_empty.png"
+                            Title="Teraz nic nie odjeżdża"
+                            Text="Na tym słupku nie ma odjazdów w najbliższym czasie. Pociągnij w dół, aby odświeżyć." />
                     </CollectionView.EmptyView>
                 </CollectionView>
             </RefreshView>
 
-            <VerticalStackLayout
-                IsVisible="{Binding IsLoading}"
-                VerticalOptions="Center"
-                HorizontalOptions="Center"
-                Spacing="12">
-                <ActivityIndicator IsRunning="True" />
-                <Label
-                    Text="Ładowanie odjazdów…"
-                    HorizontalTextAlignment="Center"
-                    TextColor="{AppThemeBinding Light={StaticResource Gray600}, Dark={StaticResource Gray300}}" />
-            </VerticalStackLayout>
+            <controls:SkeletonList Margin="20,16" IsVisible="{Binding IsLoading}" />
 
-            <Border
+            <controls:MessageView
                 IsVisible="{Binding HasError}"
-                Padding="16"
-                StrokeShape="RoundRectangle 12"
-                BackgroundColor="{AppThemeBinding Light={StaticResource ErrorBackground}, Dark={StaticResource ErrorBackgroundDark}}"
-                StrokeThickness="0"
-                VerticalOptions="Center">
-                <VerticalStackLayout Spacing="12">
-                    <Label
-                        Text="Nie udało się pobrać odjazdów"
-                        FontFamily="OpenSansSemibold"
-                        FontSize="16"
-                        TextColor="{AppThemeBinding Light={StaticResource DelayMajor}, Dark={StaticResource DelayMajorDark}}" />
-                    <Label
-                        Text="{Binding ErrorMessage}"
-                        TextColor="{AppThemeBinding Light={StaticResource Gray800}, Dark={StaticResource Gray200}}" />
-                    <Button Text="Spróbuj ponownie" Command="{Binding LoadCommand}" />
-                </VerticalStackLayout>
-            </Border>
-        </Grid>
-
-        <Grid
-            Grid.Row="2"
-            ColumnDefinitions="*,*"
-            ColumnSpacing="8">
-            <Button Text="Odśwież" Command="{Binding RefreshCommand}" />
-            <Button
-                Grid.Column="1"
-                Text="Symuluj błąd"
-                Command="{Binding SimulateErrorCommand}"
-                BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"
-                TextColor="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource White}}" />
+                Illustration="state_offline.png"
+                Title="{Binding ErrorTitle}"
+                Text="{Binding ErrorAdvice}"
+                ActionText="Spróbuj ponownie"
+                Action="{Binding RetryCommand}" />
         </Grid>
     </Grid>
 </ContentPage>
